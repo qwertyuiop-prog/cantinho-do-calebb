@@ -1,0 +1,229 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cantinho do Caleb Premium</title>
+<style>
+*{box-sizing:border-box}
+body{
+margin:0;
+font-family:'Trebuchet MS',sans-serif;
+background:linear-gradient(135deg,#0a2a66,#1e88e5,#64b5f6);
+min-height:100vh;
+color:white;
+}
+header{
+text-align:center;
+padding:30px;
+background:rgba(255,255,255,.1);
+backdrop-filter:blur(10px);
+}
+h1{font-size:3rem;margin:0}
+nav{
+display:flex;justify-content:center;gap:12px;flex-wrap:wrap;padding:15px;
+}
+nav button{
+border:none;border-radius:30px;padding:14px 22px;
+font-size:1rem;font-weight:bold;cursor:pointer;
+background:white;color:#1565c0;
+box-shadow:0 4px 15px rgba(0,0,0,.25);
+}
+.page{
+display:none;
+max-width:1000px;
+margin:auto;
+padding:20px;
+text-align:center;
+}
+.active{display:block}
+.card{
+background:rgba(255,255,255,.12);
+border-radius:25px;
+padding:20px;
+backdrop-filter:blur(8px);
+box-shadow:0 8px 20px rgba(0,0,0,.25);
+}
+.memory{
+display:grid;
+grid-template-columns:repeat(4,90px);
+gap:12px;
+justify-content:center;
+}
+.mem{
+width:90px;height:90px;border-radius:20px;
+background:#90caf9;color:#0d47a1;
+display:flex;align-items:center;justify-content:center;
+font-size:42px;font-weight:bold;cursor:pointer;
+}
+#bubbleArea,#starArea{
+height:500px;position:relative;overflow:hidden;
+}
+.bubble{
+position:absolute;border-radius:50%;
+background:rgba(255,255,255,.45);
+cursor:pointer;
+}
+.star{position:absolute;font-size:36px;cursor:pointer}
+#breath{
+width:140px;height:140px;border-radius:50%;
+background:white;margin:20px auto;
+box-shadow:0 0 30px white;
+transition:all 4s ease;
+}
+.footer{
+text-align:center;padding:20px;opacity:.8
+}
+</style>
+</head>
+<body>
+
+<header>
+<h1>💙 Cantinho do Caleb 💙</h1>
+<p>Um lugar para brincar, aprender e relaxar</p>
+</header>
+
+<nav>
+<button onclick="showPage('memoria')">🧠 Memória</button>
+<button onclick="showPage('bolhas')">🫧 Bolhas</button>
+<button onclick="showPage('respira')">🌬️ Respiração</button>
+<button onclick="showPage('estrelas')">⭐ Estrelas</button>
+</nav>
+
+<section id="memoria" class="page active">
+<div class="card">
+<h2>Jogo da Memória Valorant</h2>
+<p>Encontre todos os pares!</p>
+<div class="memory" id="memory"></div>
+<h3 id="result"></h3>
+</div>
+</section>
+
+<section id="bolhas" class="page">
+<div class="card">
+<h2>🫧 Estoure as Bolhas</h2>
+<div id="bubbleArea"></div>
+</div>
+</section>
+
+<section id="respira" class="page">
+<div class="card">
+<h2>🌬️ Respire e Relaxe</h2>
+<div id="breath"></div>
+<h2 id="breathText">Clique em iniciar</h2>
+<button onclick="startBreathing()">Iniciar</button>
+</div>
+</section>
+
+<section id="estrelas" class="page">
+<div class="card">
+<h2>⭐ Caça às Estrelas</h2>
+<h3>Pontos: <span id="score">0</span>/20</h3>
+<div id="starArea"></div>
+</div>
+</section>
+
+<div class="footer">Feito especialmente para Caleb 💙</div>
+
+<script>
+function showPage(id){
+document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));
+document.getElementById(id).classList.add('active');
+}
+
+function beep(freq=600){
+let a=new(window.AudioContext||window.webkitAudioContext)();
+let o=a.createOscillator();
+o.frequency.value=freq;
+o.connect(a.destination);
+o.start();
+o.stop(a.currentTime+0.12);
+}
+
+// memória
+const chars=['🗡️','🗡️','🔥','🔥','⚡','⚡','🌙','🌙'];
+chars.sort(()=>Math.random()-0.5);
+let first=null;
+let wins=0;
+chars.forEach(c=>{
+let d=document.createElement('div');
+d.className='mem';
+d.dataset.v=c;
+d.onclick=()=>{
+if(d.innerHTML)return;
+d.innerHTML=c;
+if(!first){first=d;return;}
+if(first.dataset.v===d.dataset.v){
+wins++;
+beep(1000);
+first=null;
+if(wins===4){
+result.innerHTML='🏆 Parabéns Caleb! Você venceu!';
+}
+}else{
+let old=first;
+setTimeout(()=>{
+old.innerHTML='';
+d.innerHTML='';
+},700);
+first=null;
+}
+};
+memory.appendChild(d);
+});
+
+// bolhas
+function addBubble(){
+let b=document.createElement('div');
+b.className='bubble';
+let s=30+Math.random()*70;
+b.style.width=s+'px';
+b.style.height=s+'px';
+b.style.left=Math.random()*95+'%';
+b.style.top=Math.random()*95+'%';
+b.onclick=()=>{
+beep(250);
+b.remove();
+addBubble();
+};
+bubbleArea.appendChild(b);
+}
+for(let i=0;i<25;i++)addBubble();
+
+// respiração
+function startBreathing(){
+breathText.innerHTML='Inspire...';
+breath.style.transform='scale(1.8)';
+setTimeout(()=>breathText.innerHTML='Segure...',4000);
+setTimeout(()=>{
+breathText.innerHTML='Expire...';
+breath.style.transform='scale(1)';
+},8000);
+}
+
+// estrelas
+let pts=0;
+function spawnStar(){
+let s=document.createElement('div');
+s.className='star';
+s.innerHTML='⭐';
+s.style.left=Math.random()*90+'%';
+s.style.top=Math.random()*90+'%';
+s.onclick=()=>{
+pts++;
+score.innerHTML=pts;
+beep(1200);
+s.remove();
+if(pts<20){
+spawnStar();
+}else{
+alert('🏆 Parabéns Caleb! Você encontrou todas as estrelas!');
+}
+};
+starArea.appendChild(s);
+}
+for(let i=0;i<6;i++)spawnStar();
+</script>
+
+</body>
+</html>
